@@ -46,6 +46,17 @@ jobs:
           PY
           mkdir site
           cp index.html flower.html luminous_peonies.png love_heart.png site/
+          python - <<'PY'
+          import base64
+          from pathlib import Path
+          for page in ('index.html', 'flower.html'):
+              p = Path('site') / page
+              html = p.read_text()
+              for name in ('love_heart.png', 'luminous_peonies.png'):
+                  data = base64.b64encode((Path('site') / name).read_bytes()).decode('ascii')
+                  html = html.replace(name, 'data:image/png;base64,' + data)
+              p.write_text(html)
+          PY
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
