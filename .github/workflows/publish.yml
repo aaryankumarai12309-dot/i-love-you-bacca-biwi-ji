@@ -37,6 +37,8 @@ jobs:
           PY
           python - <<'PY'
           import pygame
+          import love_heart
+          love_heart.TURN = 0.0
           from love_heart import Painter, WIDTH, HEIGHT
           pygame.init()
           pygame.display.set_mode((1, 1))
