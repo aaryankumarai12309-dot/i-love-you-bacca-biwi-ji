@@ -35,8 +35,17 @@ jobs:
           pygame.image.save(image, 'luminous_peonies.png')
           pygame.quit()
           PY
+          python - <<'PY'
+          import pygame
+          from love_heart import Painter, WIDTH, HEIGHT
+          pygame.init()
+          pygame.display.set_mode((1, 1))
+          image = Painter(WIDTH, HEIGHT).draw()
+          pygame.image.save(image, 'love_heart.png')
+          pygame.quit()
+          PY
           mkdir site
-          cp index.html luminous_peonies.png site/
+          cp index.html flower.html luminous_peonies.png love_heart.png site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
