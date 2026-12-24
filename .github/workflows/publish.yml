@@ -1,0 +1,53 @@
+name: Build flower artwork and publish
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy pygame
+      - name: Render original artwork
+        env:
+          SDL_VIDEODRIVER: dummy
+          SDL_AUDIODRIVER: dummy
+          PYGAME_HIDE_SUPPORT_PROMPT: '1'
+        run: |
+          python - <<'PY'
+          import pygame
+          from pathlib import Path
+          from luminous_peonies import Painter, WIDTH, HEIGHT
+          pygame.init()
+          pygame.display.set_mode((1, 1))
+          image = Painter(WIDTH, HEIGHT).draw()
+          pygame.image.save(image, 'luminous_peonies.png')
+          pygame.quit()
+          PY
+          mkdir site
+          cp index.html luminous_peonies.png site/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
